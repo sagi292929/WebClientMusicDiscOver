@@ -119,7 +119,7 @@ function AlbumPage({ id, onBack }: AlbumPageProps) {
   })
   const album = data?.getAllAboutAlbum
   const name = getStringField(album?.elasticsearch, 'name') ?? 'Album details'
-  const bandName = getStringField(album?.elasticsearch, 'band_name')
+  const bandName = getStringField(album?.elasticsearch, 'band') || getStringField(album?.elasticsearch, 'band_name')
 
   return (
     <Box component="main" sx={{ minHeight: '100vh', bgcolor: 'background.default' }}>
@@ -175,15 +175,10 @@ function AlbumPage({ id, onBack }: AlbumPageProps) {
           component="h1"
           variant="h3"
           id="album-title"
-          sx={{ overflowWrap: 'anywhere', fontWeight: 700, letterSpacing: '-0.055em' }}
+          sx={{ overflowWrap: 'anywhere', textWrap: 'balance', fontWeight: 700, letterSpacing: '-0.055em', mb: 4 }}
         >
-          The Album: {name}
+          Album: {name}{bandName && ` (${bandName})`}
         </Typography>
-        {bandName && (
-          <Typography variant="subtitle1" color="text.secondary" sx={{ mt: 0.5, mb: 4 }}>
-            {bandName}
-          </Typography>
-        )}
 
         {!id ? (
           <Alert severity="error" role="alert">
@@ -225,12 +220,11 @@ function AlbumPage({ id, onBack }: AlbumPageProps) {
                       <TableHead>
                         <TableRow>
                           <TableCell scope="col" sx={{ position: 'sticky', left: 0, zIndex: 3 }}>
-                            Track Number
+                            Track#
                           </TableCell>
+                          <TableCell scope="col">Hit</TableCell>
                           <TableCell scope="col">Song name</TableCell>
                           <TableCell scope="col">Achievement</TableCell>
-                          <TableCell scope="col">Hit</TableCell>
-                          <TableCell scope="col">Year</TableCell>
                         </TableRow>
                       </TableHead>
                       <TableBody>
@@ -238,6 +232,25 @@ function AlbumPage({ id, onBack }: AlbumPageProps) {
                           <TableRow key={`${songId}-${trackNumber}`}>
                             <TableCell sx={{ position: 'sticky', left: 0, bgcolor: 'background.paper' }}>
                               {trackNumber}
+                            </TableCell>
+                            <TableCell>
+                              {song.hit && <i className="fa-solid fa-star" aria-hidden="true" />}
+                              <Box
+                                component="span"
+                                sx={{
+                                  position: 'absolute',
+                                  width: '1px',
+                                  height: '1px',
+                                  p: 0,
+                                  m: '-1px',
+                                  overflow: 'hidden',
+                                  clip: 'rect(0, 0, 0, 0)',
+                                  whiteSpace: 'nowrap',
+                                  border: 0,
+                                }}
+                              >
+                                {song.hit ? 'Yes' : 'No'}
+                              </Box>
                             </TableCell>
                             <TableCell
                               component="th"
@@ -247,8 +260,6 @@ function AlbumPage({ id, onBack }: AlbumPageProps) {
                               {song.title}
                             </TableCell>
                             <TableCell>{song.achievement}</TableCell>
-                            <TableCell>{song.hit ? 'Yes' : 'No'}</TableCell>
-                            <TableCell>{song.year}</TableCell>
                           </TableRow>
                         ))}
                       </TableBody>
@@ -262,7 +273,7 @@ function AlbumPage({ id, onBack }: AlbumPageProps) {
               )}
             </Paper>
             <Paper component="section" variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
-              <AlbumData value={album.elasticsearch} omittedFields={['name', 'es_id']} />
+              <AlbumData value={album.elasticsearch} omittedFields={['name', 'es_id', 'band']} />
             </Paper>
           </Stack>
         ) : (
