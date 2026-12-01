@@ -7,6 +7,12 @@ import CircularProgress from '@mui/material/CircularProgress'
 import Link from '@mui/material/Link'
 import Paper from '@mui/material/Paper'
 import Stack from '@mui/material/Stack'
+import Table from '@mui/material/Table'
+import TableBody from '@mui/material/TableBody'
+import TableCell from '@mui/material/TableCell'
+import TableContainer from '@mui/material/TableContainer'
+import TableHead from '@mui/material/TableHead'
+import TableRow from '@mui/material/TableRow'
 import Typography from '@mui/material/Typography'
 import {
   GetAllAboutAlbumDocument,
@@ -206,10 +212,54 @@ function AlbumPage({ id, onBack }: AlbumPageProps) {
         ) : album ? (
           <Stack spacing={2}>
             <Paper component="section" variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
-              <AlbumData
-                value={album.database}
-                omittedFields={['Id', 'BandId', 'albumId', 'songId', 'es_id']}
-              />
+              {album.database ? (
+                album.database.albumSongs.length > 0 ? (
+                  <TableContainer
+                    role="region"
+                    aria-label="Album songs"
+                    tabIndex={0}
+                    sx={{ maxHeight: 480 }}
+                  >
+                    <Table stickyHeader sx={{ minWidth: 650 }}>
+                      <caption style={{ captionSide: 'top', textAlign: 'left' }}>Album songs</caption>
+                      <TableHead>
+                        <TableRow>
+                          <TableCell scope="col" sx={{ position: 'sticky', left: 0, zIndex: 3 }}>
+                            Track Number
+                          </TableCell>
+                          <TableCell scope="col">Song name</TableCell>
+                          <TableCell scope="col">Achievement</TableCell>
+                          <TableCell scope="col">Hit</TableCell>
+                          <TableCell scope="col">Year</TableCell>
+                        </TableRow>
+                      </TableHead>
+                      <TableBody>
+                        {album.database.albumSongs.map(({ song, songId, trackNumber }) => (
+                          <TableRow key={`${songId}-${trackNumber}`}>
+                            <TableCell sx={{ position: 'sticky', left: 0, bgcolor: 'background.paper' }}>
+                              {trackNumber}
+                            </TableCell>
+                            <TableCell
+                              component="th"
+                              scope="row"
+                              sx={{ overflowWrap: 'anywhere' }}
+                            >
+                              {song.title}
+                            </TableCell>
+                            <TableCell>{song.achievement}</TableCell>
+                            <TableCell>{song.hit ? 'Yes' : 'No'}</TableCell>
+                            <TableCell>{song.year}</TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </TableContainer>
+                ) : (
+                  <Typography variant="body2" color="text.secondary">No details available</Typography>
+                )
+              ) : (
+                <Typography variant="body2" color="text.secondary">Not available</Typography>
+              )}
             </Paper>
             <Paper component="section" variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
               <AlbumData value={album.elasticsearch} omittedFields={['name', 'es_id']} />
