@@ -11,6 +11,16 @@ npm install
 npm run dev
 ```
 
+The root `.env.example` describes the planned Docker configuration. Copy it to
+`.env` for local overrides; `.env` files are ignored by Git. The example's
+`VITE_GRAPHQL_URL=/graphql` requires a same-origin proxy, which is not yet
+configured. Until then, use a browser-accessible GraphQL URL such as
+`http://localhost:4000/graphql`, or omit the variable to use that default.
+Vite embeds `VITE_` variables in the client build, so never put secrets in them.
+The codegen script reads `GRAPHQL_SCHEMA_URL` from its process environment;
+set or export it when running codegen. `FRONTEND_PORT` is reserved for the
+planned Docker Compose configuration and has no effect on Vite.
+
 Other useful commands:
 
 ```sh
